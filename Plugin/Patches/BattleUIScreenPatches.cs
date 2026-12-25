@@ -8,6 +8,9 @@ using EFT;
 using EFT.UI;
 using EFT.UI.Screens;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace DynamicMaps.Patches
 {

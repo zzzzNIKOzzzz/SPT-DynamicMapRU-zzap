@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using Comfort.Common;
 using DynamicMaps.Config;
 using DynamicMaps.Data;
@@ -13,10 +14,8 @@ namespace DynamicMaps.DynamicMarkers
 {
     public class ExtractMarkerProvider : IDynamicMarkerProvider
     {
-        // TODO: move to config
         private const string _extractCategory = "Extract";
         private const string _extractImagePath = "Markers/exit.png";
-        //
 
         private bool _showExtractStatusInRaid = true;
         public bool ShowExtractStatusInRaid
@@ -34,8 +33,6 @@ namespace DynamicMaps.DynamicMarkers
                 }
 
                 _showExtractStatusInRaid = value;
-
-                // force update all statuses
                 foreach (var extract in _extractMarkers.Keys)
                 {
                     UpdateExtractStatus(extract, extract.Status);
@@ -43,11 +40,8 @@ namespace DynamicMaps.DynamicMarkers
             }
         }
 
-        private GameKeyTable<ExfiltrationPoint, MapMarker> _extractMarkers = new();
-
-        // one converted delegate, the game can only remove the same object it was given
+        private Dictionary<ExfiltrationPoint, MapMarker> _extractMarkers = new();
         private readonly Il2CppSystem.Action<ExfiltrationPoint, EExfiltrationStatus> _onStatusChanged;
-
         public ExtractMarkerProvider()
         {
             _onStatusChanged = new Action<ExfiltrationPoint, EExfiltrationStatus>(UpdateExtractStatus);
@@ -55,7 +49,6 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnShowInRaid(MapView map)
         {
-            // get valid extracts only on first time that this is run in a raid
             if (_extractMarkers.Count == 0)
             {
                 AddExtractMarkers(map);
@@ -63,17 +56,13 @@ namespace DynamicMaps.DynamicMarkers
 
             foreach (var extract in _extractMarkers.Keys)
             {
-                // update color based on exfil status
                 UpdateExtractStatus(extract, extract.Status);
-
-                // subscribe to status changes while map is shown
                 extract.add_OnStatusChanged(_onStatusChanged);
             }
         }
 
         public void OnHideInRaid(MapView map)
         {
-            // unsubscribe from updates while map is hidden
             foreach (var extract in _extractMarkers.Keys)
             {
                 extract.remove_OnStatusChanged(_onStatusChanged);
@@ -109,7 +98,6 @@ namespace DynamicMaps.DynamicMarkers
                 ? Enumerable.Cast<ExfiltrationPoint>(controller.ScavExfiltrationPoints)
                 : controller.ExfiltrationPoints;
 
-            // add markers, only this single time
             foreach (var extract in extracts.Where(p => p.isActiveAndEnabled && p.InfiltrationMatch(player)))
             {
                 TryAddMarker(map, extract);
@@ -188,12 +176,12 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

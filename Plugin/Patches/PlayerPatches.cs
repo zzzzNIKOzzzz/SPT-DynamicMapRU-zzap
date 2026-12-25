@@ -6,6 +6,7 @@ using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
 namespace DynamicMaps.Patches
 {

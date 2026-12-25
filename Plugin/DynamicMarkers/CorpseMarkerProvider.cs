@@ -6,6 +6,9 @@ using DynamicMaps.UI.Components;
 using DynamicMaps.Utils;
 using EFT;
 using UnityEngine;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DynamicMaps.DynamicMarkers
 {
@@ -13,7 +16,6 @@ namespace DynamicMaps.DynamicMarkers
     {
         private const string _skullImagePath = "Markers/skull.png";
 
-        // TODO: move to config
         private const string _friendlyCorpseCategory = "Friendly Corpse";
         private const string _friendlyCorpseImagePath = _skullImagePath;
         private static Color _friendlyCorpseColor = Color.Lerp(Color.blue, Color.white, 0.5f);
@@ -36,7 +38,6 @@ namespace DynamicMaps.DynamicMarkers
 
         private const string _otherCorpseCategory = "Other Corpse";
         private const string _otherCorpseImagePath = _skullImagePath;
-        //
 
         private bool _showFriendlyCorpses = true;
         public bool ShowFriendlyCorpses
@@ -109,7 +110,7 @@ namespace DynamicMaps.DynamicMarkers
         }
 
         private MapView _lastMapView;
-        private GameKeyTable<Player, MapMarker> _corpseMarkers = new();
+        private Dictionary<Player, MapMarker> _corpseMarkers = new();
 
         public void OnShowInRaid(MapView map)
         {
@@ -175,7 +176,6 @@ namespace DynamicMaps.DynamicMarkers
                 return;
             }
 
-            // add all players that have spawned already in raid
             var gameWorld = Singleton<GameWorld>.Instance;
             foreach (var player in gameWorld.AllPlayersEverExisted.ToManagedList())
             {
@@ -206,8 +206,7 @@ namespace DynamicMaps.DynamicMarkers
             var intelLevel = GameUtils.GetIntelLevel();
             
             if (Settings.ShowCorpseIntelLevel.Value > intelLevel) return;
-            
-            // set category and color
+
             var category = _otherCorpseCategory;
             var imagePath = _otherCorpseImagePath;
             var color = Settings.KilledOtherColor.Value;
@@ -263,7 +262,6 @@ namespace DynamicMaps.DynamicMarkers
                 Position = MathUtils.ConvertToMapPosition(((IPlayer)player).Position)
             };
 
-            // try adding marker
             var marker = _lastMapView.AddMapMarker(markerDef);
             _corpseMarkers[player] = marker;
         }
@@ -333,12 +331,12 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

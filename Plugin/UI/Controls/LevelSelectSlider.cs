@@ -173,7 +173,7 @@ namespace DynamicMaps.UI.Controls
                 return Lang.Map(name);
             }
 
-            return Lang.T($"Level {level}", $"{level}층");
+            return Lang.T($"Level {level}", $"{level}층",$"Уровень {level}");
         }
 
         [HideFromIl2Cpp]

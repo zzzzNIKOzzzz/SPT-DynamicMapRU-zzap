@@ -4,14 +4,15 @@ using DynamicMaps.Patches;
 using DynamicMaps.UI.Components;
 using DynamicMaps.Utils;
 using EFT.Interactive;
+using System.Collections.Generic;
 
 namespace DynamicMaps.DynamicMarkers;
 
 public class HiddenStashMarkerProvider : IDynamicMarkerProvider
 {
     private MapView _lastMapView;
-    private GameKeyTable<LootableContainer, MapMarker> _stashMarkers = new();
-    private const string _hiddenCacheImagePath = "Markers/barrel.png";
+    private Dictionary<LootableContainer, MapMarker> _stashMarkers = new();
+    private const string _hiddenCacheImagePath = "Markers/stash.png";
     
     public void OnShowInRaid(MapView map)
     {
@@ -71,7 +72,7 @@ public class HiddenStashMarkerProvider : IDynamicMarkerProvider
             Color = Settings.HiddenStashColor.Value,
             ImagePath = _hiddenCacheImagePath,
             Position = MathUtils.ConvertToMapPosition(stash.transform),
-            Text = Lang.T("Hidden Stash", "숨겨진 은닉처")
+            Text = Lang.T("Hidden Stash", "숨겨진 은닉처", "Схрон")
         };
 
         var marker = _lastMapView.AddMapMarker(markerDef);

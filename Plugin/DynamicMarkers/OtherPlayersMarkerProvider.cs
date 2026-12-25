@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Comfort.Common;
 using DynamicMaps.Config;
 using DynamicMaps.Data;
@@ -7,14 +8,25 @@ using DynamicMaps.UI.Components;
 using DynamicMaps.Utils;
 using EFT;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace DynamicMaps.DynamicMarkers
 {
     public class OtherPlayersMarkerProvider : IDynamicMarkerProvider
     {
         private const string _arrowImagePath = "Markers/arrow.png";
-        private const string _starImagePath = "Markers/star.png";
-        
+        private const string _starImagePath = "Markers/boss.png";
+
+        // zzzNIKOzzz: иконки для фракций
+        private const string _pmcBearImagePath = "Markers/pmc_bear.png";
+        private const string _pmcUsecImagePath = "Markers/pmc_usec.png";
+        private const string _raiderImagePath = "Markers/raider.png";
+        private const string _rogueImagePath = "Markers/rogue.png";
+        private const string _cultistImagePath = "Markers/cultist.png";
+        private const string _ruafImagePath = "Markers/RUAF.png";
+        private const string _blackDivImagePath = "Markers/bd.png";
+        private const string _civilianImagePath = "Markers/civilian.png";
+
         private const string _friendlyPlayerCategory = "Friendly Player";
         private const string _friendlyPlayerImagePath = _arrowImagePath;
         private static Color _friendlyPlayerColor = Color.Lerp(Color.blue, Color.white, 0.5f);
@@ -27,8 +39,9 @@ namespace DynamicMaps.DynamicMarkers
 
         private const string _bossCategory = "Boss";
         private const string _bossImagePath = _starImagePath;
-        
+
         private bool _showFriendlyPlayers = true;
+
         public bool ShowFriendlyPlayers
         {
             get
@@ -85,9 +98,7 @@ namespace DynamicMaps.DynamicMarkers
         }
 
         private MapView _lastMapView;
-        private GameKeyTable<Player, PlayerMapMarker> _playerMarkers = new();
-
-        // one converted delegate, the game can only remove the same object it was given
+        private Dictionary<Player, PlayerMapMarker> _playerMarkers = new();
         private readonly Il2CppSystem.Action<IPlayer> _onPersonAdd;
 
         public OtherPlayersMarkerProvider()
@@ -98,7 +109,7 @@ namespace DynamicMaps.DynamicMarkers
         public void OnShowInRaid(MapView map)
         {
             _lastMapView = map;
-            
+
             TryAddMarkers();
             RemoveNonActivePlayers();
 
@@ -171,21 +182,20 @@ namespace DynamicMaps.DynamicMarkers
 
         private void TryAddMarkers()
         {
-            if (!GameUtils.IsInRaid())
-            {
-                return;
-            }
-            
-            // add all players that have spawned already in raid
+            if (!GameUtils.IsInRaid()) return;
+
             var gameWorld = Singleton<GameWorld>.Instance;
             foreach (var player in gameWorld.AllAlivePlayersList)
             {
-                if (player.IsYourPlayer || _playerMarkers.ContainsKey(player))
+                if (player.IsYourPlayer || _playerMarkers.ContainsKey(player)) continue;
+                try
                 {
-                    continue;
+                    TryAddMarker(player);
                 }
-
-                TryAddMarker(player);
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning($"TryAddMarker failed for {player?.Profile?.Nickname ?? "?"}: {ex.Message}");
+                }
             }
         }
 
@@ -202,7 +212,7 @@ namespace DynamicMaps.DynamicMarkers
 
         private void RemoveNonActivePlayers()
         {
-            var alivePlayers = new GameKeyTable<Player, bool>();
+            var alivePlayers = new Il2Dictionary<Player, bool>();
             foreach (var alive in Singleton<GameWorld>.Instance.AllAlivePlayersList)
             {
                 alivePlayers.Set(alive, true);
@@ -229,7 +239,7 @@ namespace DynamicMaps.DynamicMarkers
                 TryAddMarker(player);
             }
         }
-        
+
         private void TryAddMarker(IPlayer iPlayer)
         {
             var player = Il2.As<Player>(iPlayer);
@@ -242,14 +252,14 @@ namespace DynamicMaps.DynamicMarkers
             {
                 return;
             }
-            
+
             // set category and color
             var category = string.Empty;
             var imagePath = string.Empty;
             var color = Color.clear;
-            
+
             var intelLevel = GameUtils.GetIntelLevel();
-            
+
             if (player.IsGroupedWithMainPlayer() && Settings.ShowFriendlyIntelLevel.Value <= intelLevel)
             {
                 category = _friendlyPlayerCategory;
@@ -262,20 +272,20 @@ namespace DynamicMaps.DynamicMarkers
                 imagePath = _bossImagePath;
                 color = Settings.BossColor.Value;
             }
-            else if (player.IsPMC() && Settings.ShowPmcIntelLevel.Value <= intelLevel)
+            else if (IsPmc(player) && Settings.ShowPmcIntelLevel.Value <= intelLevel)
             {
+                var isBear = player.Profile?.Info?.Side == EPlayerSide.Bear
+                          || player.Profile?.Info?.Settings?.Role == WildSpawnType.pmcBEAR;
                 category = _enemyPlayerCategory;
-                imagePath = _enemyPlayerImagePath;
-                color = player.Side == EPlayerSide.Bear
-                    ? Settings.PmcBearColor.Value
-                    : Settings.PmcUsecColor.Value;
-                    
+                imagePath = SafeImagePath(isBear ? _pmcBearImagePath : _pmcUsecImagePath);
+                color = isBear ? Settings.PmcBearColor.Value : Settings.PmcUsecColor.Value;
             }
             else if (player.IsScav() && Settings.ShowScavIntelLevel.Value <= intelLevel)
             {
                 category = _scavCategory;
-                imagePath = _scavImagePath;
-                color = GetScavSideColor(player);
+                var appearance = GetScavSideAppearance(player);
+                imagePath = SafeImagePath(appearance.ImagePath);
+                color = appearance.Color;
             }
 
             if (!ShouldShowCategory(category))
@@ -288,21 +298,52 @@ namespace DynamicMaps.DynamicMarkers
             _playerMarkers[player] = marker;
         }
 
-        // zzap v2: Russian forces, Black Division, Raiders, ... are Savage side, so they used to get the Scav color
-        private static Color GetScavSideColor(Player player)
+        private static bool IsPmc(Player player)
         {
-            if (!Settings.ColorBotsByFaction.Value) return Settings.ScavColor.Value;
+            var infoSide = player.Profile?.Info?.Side ?? EPlayerSide.Savage;
+            var role = player.Profile?.Info?.Settings?.Role ?? WildSpawnType.assault;
+            return infoSide == EPlayerSide.Bear || infoSide == EPlayerSide.Usec
+                || role == WildSpawnType.pmcBEAR || role == WildSpawnType.pmcUSEC;
+        }
+
+        private static string SafeImagePath(string preferred, string fallback = _arrowImagePath)
+        {
+            if (string.IsNullOrEmpty(preferred)) return fallback;
+            try
+            {
+                var fullPath = Path.Combine(Plugin.Path, preferred);
+                return File.Exists(fullPath) ? preferred : fallback;
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
+
+        // zzzNIKOzzz: цвет и иконка для фракций
+        private static (Color Color, string ImagePath) GetScavSideAppearance(Player player)
+        {
+            if (!Settings.ColorBotsByFaction.Value)
+                return (Settings.ScavColor.Value, _scavImagePath);
 
             switch (player.GetBotFaction())
             {
-                case GameUtils.BotFaction.BossFollower: return Settings.BossFollowerColor.Value;
-                case GameUtils.BotFaction.Raider: return Settings.RaiderColor.Value;
-                case GameUtils.BotFaction.Rogue: return Settings.RogueColor.Value;
-                case GameUtils.BotFaction.Cultist: return Settings.CultistColor.Value;
-                case GameUtils.BotFaction.Ruaf: return Settings.RuafColor.Value;
-                case GameUtils.BotFaction.BlackDiv: return Settings.BlackDivColor.Value;
-                case GameUtils.BotFaction.Civilian: return Settings.CivilianColor.Value;
-                default: return Settings.ScavColor.Value;
+                case GameUtils.BotFaction.BossFollower:
+                    return (Settings.BossFollowerColor.Value, _scavImagePath);
+                case GameUtils.BotFaction.Raider:
+                    return (Settings.RaiderColor.Value, _raiderImagePath);
+                case GameUtils.BotFaction.Rogue:
+                    return (Settings.RogueColor.Value, _rogueImagePath);
+                case GameUtils.BotFaction.Cultist:
+                    return (Settings.CultistColor.Value, _cultistImagePath);
+                case GameUtils.BotFaction.Ruaf:
+                    return (Settings.RuafColor.Value, _ruafImagePath);
+                case GameUtils.BotFaction.BlackDiv:
+                    return (Settings.BlackDivColor.Value, _blackDivImagePath);
+                case GameUtils.BotFaction.Civilian:
+                    return (Settings.CivilianColor.Value, _civilianImagePath);
+                default:
+                    return (Settings.ScavColor.Value, _scavImagePath);
             }
         }
 
@@ -367,12 +408,12 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

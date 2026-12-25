@@ -4,6 +4,7 @@ using HarmonyLib;
 using System.Collections.Generic;
 using System.Reflection;
 using EFT.UI;
+using SPTushonka.Reflection.Patching;
 
 namespace DynamicMaps.Patches;
 

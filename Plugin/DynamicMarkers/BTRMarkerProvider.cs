@@ -8,13 +8,10 @@ namespace DynamicMaps.DynamicMarkers
 {
     public class BTRMarkerProvider : IDynamicMarkerProvider
     {
-        // TODO: move to config
         private static string _btrIconPath = "Markers/btr.png";
         private static Vector2 _btrSize = new(45, 45f);
         private static string _btrName = "BTR";
         private static string _btrCategory = "BTR";
-        //
-
         private MapMarker _btrMarker;
 
         public void OnShowInRaid(MapView map)
@@ -57,8 +54,6 @@ namespace DynamicMaps.DynamicMarkers
             }
 
             var color = Settings.BtrColor.Value;
-            
-            // try adding the marker
             _btrMarker = map.AddTransformMarker(btrView.transform, _btrName, _btrCategory, color,
                                                 _btrIconPath, _btrSize);
         }
@@ -76,17 +71,17 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnHideInRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

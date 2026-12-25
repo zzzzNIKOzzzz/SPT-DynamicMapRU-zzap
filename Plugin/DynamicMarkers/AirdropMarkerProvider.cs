@@ -5,38 +5,32 @@ using DynamicMaps.UI.Components;
 using DynamicMaps.Utils;
 using EFT.SynchronizableObjects;
 using UnityEngine;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace DynamicMaps.DynamicMarkers
 {
     public class AirdropMarkerProvider : IDynamicMarkerProvider
     {
         private MapView _lastMapView;
-        private GameKeyTable<AirdropSynchronizableObject, MapMarker> _airdropMarkers = new();
-
-        // TODO: move to config
+        private Dictionary<AirdropSynchronizableObject, MapMarker> _airdropMarkers = new();
         private const string _airdropName = "Airdrop";
         private const string _airdropCategory = "Airdrop";
         private const string _airdropImagePath = "Markers/airdrop.png";
         private static Vector2 _airdropPivot = new Vector2(0.5f, 0.25f);
-        //
 
         public void OnShowInRaid(MapView map)
         {
             _lastMapView = map;
-            
-            // add all existing airdrops
             foreach (var airdrop in AirdropBoxOnBoxLandPatch.Airdrops)
             {
                 TryAddMarker(airdrop);
             }
-
-            // subscribe to new airdrops while map is open
             AirdropBoxOnBoxLandPatch.OnAirdropLanded += TryAddMarker;
         }
 
         public void OnHideInRaid(MapView map)
         {
-            // unsubscribe to new airdrops, since we're hiding
             AirdropBoxOnBoxLandPatch.OnAirdropLanded -= TryAddMarker;
         }
 
@@ -48,8 +42,6 @@ namespace DynamicMaps.DynamicMarkers
         public void OnMapChanged(MapView map, MapDef mapDef)
         {
             _lastMapView = map;
-
-            // transition markers from last map to this one
             foreach (var airdrop in _airdropMarkers.Keys)
             {
                 TryRemoveMarker(airdrop);
@@ -92,7 +84,7 @@ namespace DynamicMaps.DynamicMarkers
                 ImagePath = _airdropImagePath,
                 Position = MathUtils.ConvertToMapPosition(airdrop.transform),
                 Pivot = _airdropPivot,
-                Text = Lang.T(_airdropName, "보급품")
+                Text = Lang.T(_airdropName, "보급품", "Аирдроп")
             };
 
             var marker = _lastMapView.AddMapMarker(markerDef);
@@ -120,12 +112,12 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

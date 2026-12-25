@@ -58,8 +58,6 @@ namespace DynamicMaps.Utils
             {
                 text.outlineColor = new Color32(0, 0, 0, 255);
                 text.outlineWidth = 0.15f;
-                // zzap: the outline grows inwards as well and nearly swallowed letters made of single strokes, so widen the face by as much
-                text.fontMaterial.SetFloat("_FaceDilate", 0.15f);
                 text.fontStyle = FontStyles.Bold;
                 text.ForceMeshUpdate(true, true);
                 return true;

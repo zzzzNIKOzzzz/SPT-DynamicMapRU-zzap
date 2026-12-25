@@ -7,6 +7,8 @@ using EFT;
 using EFT.Interactive;
 using EFT.Quests;
 using UnityEngine;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace DynamicMaps.Utils
 {
@@ -20,7 +22,6 @@ namespace DynamicMaps.Utils
         private const string _questImagePath = "Markers/quest.png";
         private static Vector2 _questPivot = new Vector2(0.5f, 0f);
         private static Color _questColor = Color.green;
-        private static readonly Dictionary<string, string> _questNames = [];
         //
 
         public static List<TriggerWithId> TriggersWithIds;
@@ -86,11 +87,10 @@ namespace DynamicMaps.Utils
         {
             var markers = new List<MapMarkerDef>();
 
-            string questName = null;
             var conditions = GetIncompleteQuestConditions(player, quest);
             foreach (var condition in conditions)
             {
-                questName ??= GetQuestName(player, quest);
+                var questName = quest.Template.NameLocaleKey.BSGLocalized();
 
                 var positions = GetPositionsForCondition(condition);
                 foreach (var position in positions)
@@ -119,76 +119,6 @@ namespace DynamicMaps.Utils
             }
 
             return markers;
-        }
-
-        /// <summary>
-        /// zzap: the steps of a story chapter have an empty name in the game's own texts, which left their markers without
-        /// a label. The chapter lists its steps as quests to finish, so climb from the step to the first quest with a name.
-        /// </summary>
-        private static string GetQuestName(Player player, QuestStatusData quest)
-        {
-            var id = quest.Id.ToString();
-            if (!_questNames.TryGetValue(id, out var name))
-            {
-                _questNames[id] = name = FindQuestName(player, quest);
-            }
-
-            return name;
-        }
-
-        private static string FindQuestName(Player player, QuestStatusData quest)
-        {
-            var name = quest.Template.NameLocaleKey.BSGLocalized();
-            var all = player.QuestController?.Quests?._questsData;
-            if (!string.IsNullOrWhiteSpace(name) || all == null)
-            {
-                return name;
-            }
-
-            var seen = new HashSet<string> { quest.Id.ToString() };
-            var step = new HashSet<string>(seen);
-            for (var depth = 0; depth < 12 && step.Count > 0; depth++)
-            {
-                var parents = new HashSet<string>();
-                foreach (var other in all)
-                {
-                    if (other?.Template?.Conditions == null || seen.Contains(other.Id.ToString()) || !FinishesWithAny(other, step))
-                    {
-                        continue;
-                    }
-
-                    var parentName = other.Template.NameLocaleKey.BSGLocalized();
-                    if (!string.IsNullOrWhiteSpace(parentName))
-                    {
-                        return parentName;
-                    }
-
-                    parents.Add(other.Id.ToString());
-                }
-
-                seen.UnionWith(parents);
-                step = parents;
-            }
-
-            return name;
-        }
-
-        private static bool FinishesWithAny(QuestStatusData quest, HashSet<string> questIds)
-        {
-            if (!quest.Template.Conditions.TryGetValue(EQuestStatus.AvailableForFinish, out var conditions) || conditions == null)
-            {
-                return false;
-            }
-
-            foreach (var condition in conditions.ToManagedList())
-            {
-                if (Il2.Is<ConditionQuest>(condition, out var questCondition) && questIds.Contains(questCondition.target))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         // an IL2CPP object only knows its declared class, so C#'s "switch (condition)" would never match

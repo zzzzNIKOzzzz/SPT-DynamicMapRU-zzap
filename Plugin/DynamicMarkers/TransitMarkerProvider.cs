@@ -5,6 +5,7 @@ using DynamicMaps.UI.Components;
 using DynamicMaps.Utils;
 using EFT;
 using EFT.Interactive;
+using System.Collections.Generic;
 
 namespace DynamicMaps.DynamicMarkers;
 
@@ -13,7 +14,7 @@ public class TransitMarkerProvider : IDynamicMarkerProvider
     private const string TransitCategory = "Transit";
     private const string TransitImagePath = "Markers/transit.png";
 
-    private GameKeyTable<TransitPoint, MapMarker> _transitMarkers = new();
+    private Dictionary<TransitPoint, MapMarker> _transitMarkers = new();
     
     public void OnShowInRaid(MapView map)
     {

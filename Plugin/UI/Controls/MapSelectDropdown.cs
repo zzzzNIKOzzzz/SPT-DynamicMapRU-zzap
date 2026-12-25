@@ -45,7 +45,7 @@ namespace DynamicMaps.UI.Controls
         private void Awake()
         {
             _dropdown = gameObject.GetComponentInChildren<DropDownBox>();
-            _dropdown.SetLabelText(Lang.T("Select a Map", "지도 선택"));
+            _dropdown.SetLabelText(Lang.T("Select a Map", "지도 선택", "Выбор карты"));
         }
 
         private void OnDestroy()

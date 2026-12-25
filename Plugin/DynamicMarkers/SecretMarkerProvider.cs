@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Comfort.Common;
 using DynamicMaps.Config;
 using DynamicMaps.Data;
@@ -41,7 +42,7 @@ public class SecretMarkerProvider : IDynamicMarkerProvider
         }
     }
 
-    private GameKeyTable<SecretExfiltrationPoint, MapMarker> _secretMarkers = new();
+    private Dictionary<SecretExfiltrationPoint, MapMarker> _secretMarkers = new();
 
     // one converted delegate, the game can only remove the same object it was given
     private readonly Il2CppSystem.Action<ExfiltrationPoint, EExfiltrationStatus> _onStatusChanged;

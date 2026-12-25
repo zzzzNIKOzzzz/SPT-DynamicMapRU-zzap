@@ -15,12 +15,9 @@ namespace DynamicMaps.DynamicMarkers
 {
     public class BackpackMarkerProvider : IDynamicMarkerProvider
     {
-        // TODO: move to config
         private const string _backpackCategory = "Backpack";
         private const string _backpackImagePath = "Markers/backpack.png";
         private static Vector2 _backpackSize = new Vector2(30f, 30f);
-        //
-
         private MapView _lastMapView;
         private Dictionary<int, MapMarker> _backpackMarkers = new Dictionary<int, MapMarker>();
 
@@ -31,10 +28,7 @@ namespace DynamicMaps.DynamicMarkers
             RemoveStaleMarkers();
             AddThrownBackpacks();
 
-            // register for if an item is registered
             LootItemInitPatch.OnRegisterLoot += OnRegisterLoot;
-
-            // register for if item is destroyed (probably picked up)
             GameWorldDestroyLootPatch.OnDestroyLoot += OnDestroyLoot;
         }
 
@@ -53,7 +47,6 @@ namespace DynamicMaps.DynamicMarkers
             {
                 TryRemoveMarker(itemNetId);
 
-                // check if item exists as loot item in the world
                 if (!gameWorld.LootItems.ContainsKey(itemNetId))
                 {
                     continue;
@@ -86,7 +79,6 @@ namespace DynamicMaps.DynamicMarkers
                 var item = pair.Value;
                 var itemType = ItemViewFactory.GetItemType(item.GetIl2CppType());
 
-                // check if item is already in markers or is not a backpack and doesn't not exist as loot item in the world
                 if (_backpackMarkers.ContainsKey(itemNetId)
                     || itemType != EItemType.Backpack
                     || !gameWorld.LootItems.ContainsKey(itemNetId))
@@ -133,7 +125,6 @@ namespace DynamicMaps.DynamicMarkers
             var gameWorld = Singleton<GameWorld>.Instance;
             foreach (var itemNetId in _backpackMarkers.Keys.ToList())
             {
-                // check if item is in world
                 if (gameWorld.LootItems.ContainsKey(itemNetId))
                 {
                     continue;
@@ -157,8 +148,6 @@ namespace DynamicMaps.DynamicMarkers
             }
 
             var color = Settings.BackpackColor.Value;
-
-            // try adding the marker
             var marker = map.AddTransformMarker(lootItem.TrackableTransform, lootItem.Item.ShortName.BSGLocalized(),
                                                 _backpackCategory, color, _backpackImagePath, _backpackSize);
 
@@ -187,12 +176,12 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
 
         public void OnShowOutOfRaid(MapView map)
         {
-            // do nothing
+            // ничего
         }
     }
 }

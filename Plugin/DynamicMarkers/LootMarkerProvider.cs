@@ -6,13 +6,14 @@ using DynamicMaps.Utils;
 using EFT;
 using EFT.Interactive;
 using EFT.UI.DragAndDrop;
+using System.Collections.Generic;
 
 namespace DynamicMaps.DynamicMarkers
 {
     public class LootMarkerProvider : IDynamicMarkerProvider
     {
         private MapView _lastMapView;
-        private GameKeyTable<LootItem, MapMarker> _lootMarkers = new();
+        private Dictionary<LootItem, MapMarker> _lootMarkers = new();
         
         public void OnShowInRaid(MapView map)
         {
@@ -34,7 +35,7 @@ namespace DynamicMaps.DynamicMarkers
 
         public void OnHideInRaid(MapView map)
         {
-            // Do nothing
+            // ничего
         }
 
         public void OnRaidEnd(MapView map)
@@ -46,7 +47,6 @@ namespace DynamicMaps.DynamicMarkers
         {
             _lastMapView = map;
 
-            // transition markers from last map to this one
             foreach (var item in _lootMarkers.Keys)
             {
                 TryRemoveMarker(item);
@@ -117,12 +117,12 @@ namespace DynamicMaps.DynamicMarkers
         
         public void OnShowOutOfRaid(MapView map)
         {
-            // Do nothing
+            // ничего
         }
 
         public void OnHideOutOfRaid(MapView map)
         {
-            // Do nothing
+            // ничего
         }
     }
 }

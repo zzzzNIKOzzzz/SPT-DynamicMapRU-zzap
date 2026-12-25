@@ -50,7 +50,7 @@ namespace DynamicMaps.UI.Components
 
         private void Update()
         {
-            if (!GameUtils.ShouldShowMapInRaid() || GameUtils.IsMenuOpenInRaid())
+            if (!GameUtils.ShouldShowMapInRaid())
             {
                 if (ShowingMiniMap)
                 {

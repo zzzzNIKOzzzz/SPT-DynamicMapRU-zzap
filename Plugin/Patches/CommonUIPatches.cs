@@ -4,6 +4,7 @@ using DynamicMaps.Config;
 using DynamicMaps.Utils;
 using EFT.UI;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
 namespace DynamicMaps.Patches
 {

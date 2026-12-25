@@ -4,6 +4,9 @@ using System.Reflection;
 using EFT.Airdrop;
 using EFT.SynchronizableObjects;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
+using Il2CppInterop.Runtime;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 
 namespace DynamicMaps.Patches
 {

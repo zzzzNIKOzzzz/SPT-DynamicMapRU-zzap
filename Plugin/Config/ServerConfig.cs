@@ -6,7 +6,6 @@ using SPTushonka.Common.Http;
 
 namespace DynamicMaps.Config
 {
-    /// <summary>What the server allows to be shown in raid. Nothing is allowed until the server has answered.</summary>
     public sealed class ServerConfig
     {
         public bool AllowShowFriendlyPlayerMarkersInRaid { get; set; }
@@ -22,13 +21,13 @@ namespace DynamicMaps.Config
             {
                 var payload = await RequestHandler.GetJsonAsync("/dynamicmaps/load");
                 Current = JsonSerializer.Deserialize<ServerConfig>(payload, JsonSerializerOptions.Web) ?? new();
-                Plugin.Log.LogInfo("Loaded server config");
+                Plugin.Log.LogInfo("Конфигурация сервера загружена");
                 Plugin.Instance.Map?.ReadConfig();
             }
             catch (Exception e)
             {
-                Plugin.Log.LogError($"Failed to load the server config: {e}");
-                NotificationManager.DisplayWarningNotification("Failed to load Dynamic Maps server config - check the server");
+                Plugin.Log.LogError($"Не удалось загрузить конфигурацию сервера: {e}");
+                NotificationManager.DisplayWarningNotification("Не удалось загрузить конфигурацию сервера Dynamic Maps — проверьте сервер");
             }
         }
     }

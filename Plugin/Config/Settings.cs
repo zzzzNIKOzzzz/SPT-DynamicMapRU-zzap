@@ -6,7 +6,7 @@ using DynamicMaps.ExternalModSupport;
 using DynamicMaps.Utils;
 using UnityEngine;
 
-// THIS IS HEAVILY BASED ON DRAKIAXYZ'S SPT-QuickMoveToContainer
+// В значительной степени основано на модификации DRAKIAXYZ'S SPT-QuickMoveToContainer
 namespace DynamicMaps.Config
 {
     internal static class Settings
@@ -17,6 +17,7 @@ namespace DynamicMaps.Config
 
         private const string LanguageTitle = "0. Language";
         public static ConfigEntry<ELanguage> Language;
+        public static ConfigEntry<string> Translator;
 
         #endregion
 
@@ -39,7 +40,7 @@ namespace DynamicMaps.Config
         public static ConfigEntry<float> ZoomMapHotkeySpeed;
 
         #endregion
-        
+
         #region Dynamic Markers
 
         private const string DynamicMarkerTitle = "2. Dynamic Markers";
@@ -64,7 +65,7 @@ namespace DynamicMaps.Config
         public static ConfigEntry<bool> ShowFriendlyKilledCorpsesInRaid;
         public static ConfigEntry<bool> ShowBossCorpsesInRaid;
         public static ConfigEntry<bool> ShowOtherCorpsesInRaid;
-        
+
         #endregion
 
         #region IntelCenter
@@ -79,9 +80,9 @@ namespace DynamicMaps.Config
         public static ConfigEntry<int> ShowAirdropIntelLevel;
         public static ConfigEntry<int> ShowWishListItemsIntelLevel;
         public static ConfigEntry<int> ShowHiddenStashIntelLevel;
-        
+
         #endregion
-        
+
         #region In Raid
 
         private const string InRaidTitle = "4. In-Raid";
@@ -111,7 +112,7 @@ namespace DynamicMaps.Config
         public static ConfigEntry<KeyboardShortcut> ZoomInMiniMapHotkey;
         public static ConfigEntry<KeyboardShortcut> ZoomOutMiniMapHotkey;
         public static ConfigEntry<float> MiniMapUpdateInterval;
-        
+
         #endregion
 
         #region Colors
@@ -122,7 +123,6 @@ namespace DynamicMaps.Config
         public static ConfigEntry<Color> PmcUsecColor;
         public static ConfigEntry<Color> ScavColor;
         public static ConfigEntry<Color> BossColor;
-        // zzap v2: separate colors for non-scav factions that are on the scav side (Savage)
         public static ConfigEntry<bool> ColorBotsByFaction;
         public static ConfigEntry<Color> BossFollowerColor;
         public static ConfigEntry<Color> RaiderColor;
@@ -145,16 +145,16 @@ namespace DynamicMaps.Config
         public static ConfigEntry<Color> TransPointColor;
         public static ConfigEntry<Color> SecretPointColor;
         public static ConfigEntry<Color> HiddenStashColor;
-        
+
         #endregion
-        
+
         #region External Mod Support
-        
+
         private const string ExternModSupport = "7. External Mod Support";
         public static ConfigEntry<bool> ShowHeliCrashMarker;
-        
+
         #endregion
-        
+
         // public static ConfigEntry<KeyboardShortcut> KeyboardShortcut;
 
         public static void Init(ConfigFile config)
@@ -169,6 +169,15 @@ namespace DynamicMaps.Config
                     "Language of the F12 settings and the map texts. Auto follows the game language",
                     null,
                     new ConfigurationManagerAttributes { })));
+
+            ConfigEntries.Add(Translator = config.Bind(
+                LanguageTitle,
+                "Translator",
+                MyPluginInfo.PLUGIN_TRANSLATOR,
+                new ConfigDescription(
+                    "",
+                    null,
+                    new ConfigurationManagerAttributes { ReadOnly = true })));
 
             Lang.Init(Language.Value);
             Language.SettingChanged += (_, _) => Lang.Set(Language.Value);
@@ -260,7 +269,7 @@ namespace DynamicMaps.Config
                     null,
                     new ConfigurationManagerAttributes { })));
 
-            
+
             ConfigEntries.Add(ZoomMainMapToMouse = config.Bind(
                 GeneralTitle,
                 "Zoom Menu Map to Mouse",
@@ -269,7 +278,7 @@ namespace DynamicMaps.Config
                     "If the zoom hotkeys should zoom to mouse position or center when on Map Screen in inventory / out of raid",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ZoomMapInHotkey = config.Bind(
                 GeneralTitle,
                 "Zoom Map In Hotkey",
@@ -390,7 +399,7 @@ namespace DynamicMaps.Config
                     "If extracts should be colored according to their status in raid",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowTransitPointsInRaid = config.Bind(
                 DynamicMarkerTitle,
                 "Show Transit Points In Raid",
@@ -417,7 +426,7 @@ namespace DynamicMaps.Config
                     "If the player's dropped backpacks (not anyone elses) should be shown in raid",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowWishListItemsInRaid = config.Bind(
                 DynamicMarkerTitle,
                 "Show wish listed items In Raid",
@@ -444,7 +453,7 @@ namespace DynamicMaps.Config
                     "If airdrops should be shown in raid when they land",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowHiddenStashesInRaid = config.Bind(
                 DynamicMarkerTitle,
                 "Show Hidden Stashes In Raid",
@@ -500,7 +509,7 @@ namespace DynamicMaps.Config
                     new ConfigurationManagerAttributes { })));
 
             #endregion
-            
+
             #region Progression
 
             ConfigEntries.Add(RequireMapInInventory = config.Bind(
@@ -511,7 +520,7 @@ namespace DynamicMaps.Config
                     "Requires you to have a map in your inventory in order to view the map in raid.",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowPmcIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show PMCs",
@@ -520,7 +529,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show PMCs",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowBossIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show bosses",
@@ -529,7 +538,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show bosses",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowScavIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show scavs",
@@ -538,7 +547,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show scavs",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowFriendlyIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show friendly PMCs",
@@ -547,7 +556,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show friendly PMCs",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowCorpseIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show corpses",
@@ -556,7 +565,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show corpses",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowAirdropIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show airdrops",
@@ -565,7 +574,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show airdrops",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowWishListItemsIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show wish listed loot items",
@@ -574,7 +583,7 @@ namespace DynamicMaps.Config
                     "If intel level is at or above this value it will show wish listed loot items",
                     new AcceptableValueRange<int>(0, 3),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ShowHiddenStashIntelLevel = config.Bind(
                 ProgressionTitle,
                 "Intel level required to show hidden stashes",
@@ -585,17 +594,17 @@ namespace DynamicMaps.Config
                     new ConfigurationManagerAttributes { })));
 
             #endregion
-            
+
             #region In Raid
 
-             ConfigEntries.Add(AutoSelectLevel = config.Bind(
-                InRaidTitle,
-                "Auto Select Level",
-                true,
-                new ConfigDescription(
-                    "If the level should be automatically selected based on the players position in raid",
-                    null,
-                    new ConfigurationManagerAttributes { })));
+            ConfigEntries.Add(AutoSelectLevel = config.Bind(
+               InRaidTitle,
+               "Auto Select Level",
+               true,
+               new ConfigDescription(
+                   "If the level should be automatically selected based on the players position in raid",
+                   null,
+                   new ConfigurationManagerAttributes { })));
 
             ConfigEntries.Add(AutoCenterOnPlayerMarker = config.Bind(
                 InRaidTitle,
@@ -623,7 +632,7 @@ namespace DynamicMaps.Config
                     "Should we remember the map position (Map position memory is only maintained for the current raid) (Conflicts with 'Auto Center On Player Marker' and 'Reset Zoom On Center')",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(CenteringZoomResetPoint = config.Bind(
                 InRaidTitle,
                 "Centering On Player Zoom Level",
@@ -632,7 +641,7 @@ namespace DynamicMaps.Config
                     "What zoom level should be used as while centering on the player (0 is fully zoomed out, and 1 is fully zoomed in)",
                     new AcceptableValueRange<float>(0f, 1f),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ZoomMainMap = config.Bind(
                 InRaidTitle,
                 "Main map zoom",
@@ -641,7 +650,7 @@ namespace DynamicMaps.Config
                     "What zoom level should be used for the main map. (Tab view/Peek view) (0 is fully zoomed out, and 1 is fully zoomed in)",
                     new AcceptableValueRange<float>(0f, 1f),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(PeekShortcut = config.Bind(
                 InRaidTitle,
                 "Peek at Map Shortcut",
@@ -659,7 +668,7 @@ namespace DynamicMaps.Config
                     "If the shortcut should be held to keep it open. If disabled, button toggles",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MapTransitionEnabled = config.Bind(
                 InRaidTitle,
                 "Peek Transition enabled",
@@ -675,7 +684,7 @@ namespace DynamicMaps.Config
             ResetZoomOnCenter.SettingChanged += OnResetZoomEnable;
             RetainMapPosition.SettingChanged += OnPositionRetainEnable;
             ZoomMainMap.SettingChanged += ZoomMainMapChanged;
-            
+
             #region Mini Map
 
             ConfigEntries.Add(MiniMapEnabled = config.Bind(
@@ -686,7 +695,7 @@ namespace DynamicMaps.Config
                     "Enable the mini-map",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapPosition = config.Bind(
                 MiniMapTitle,
                 "Mini-map position",
@@ -695,7 +704,7 @@ namespace DynamicMaps.Config
                     "What corner is the mini-map displayed in",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapSizeX = config.Bind(
                 MiniMapTitle,
                 "Mini-map size horizontal",
@@ -704,7 +713,7 @@ namespace DynamicMaps.Config
                     "Horizontal size of the mini-map",
                     new AcceptableValueRange<float>(0f, 850f),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapSizeY = config.Bind(
                 MiniMapTitle,
                 "Mini-map size vertical",
@@ -713,7 +722,7 @@ namespace DynamicMaps.Config
                     "Vertical size of the mini-map",
                     new AcceptableValueRange<float>(0f, 850f),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapScreenOffsetX = config.Bind(
                 MiniMapTitle,
                 "Mini-map offset horizontal",
@@ -722,7 +731,7 @@ namespace DynamicMaps.Config
                     "Horizontal Offset from the edge (These values update according to screen resolution, REQUIRES RESTART IF YOU CHANGED YOUR RESOLUTION)",
                     new AcceptableValueRange<float>(-Screen.width / 4f, Screen.width),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapScreenOffsetY = config.Bind(
                 MiniMapTitle,
                 "Mini-map offset vertical",
@@ -731,7 +740,7 @@ namespace DynamicMaps.Config
                     "Vertical offset from the edge (These values update according to screen resolution, REQUIRES RESTART IF YOU CHANGED YOUR RESOLUTION)",
                     new AcceptableValueRange<float>(-Screen.height / 4f, Screen.height),
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(MiniMapShowOrHide = config.Bind(
                 MiniMapTitle,
                 "Show or Hide the mini-map",
@@ -740,7 +749,7 @@ namespace DynamicMaps.Config
                     "Show or hide the mini-map",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ZoomMiniMap = config.Bind(
                 MiniMapTitle,
                 "Mini map zoom",
@@ -758,7 +767,7 @@ namespace DynamicMaps.Config
                     "Zoom in on mini map key bind",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ZoomOutMiniMapHotkey = config.Bind(
                 MiniMapTitle,
                 "Zoom out key bind",
@@ -776,9 +785,9 @@ namespace DynamicMaps.Config
                     "Seconds between mini-map position updates. Lower is smoother but costs more. Default 0.033 (30 per second)",
                     new AcceptableValueRange<float>(0.01f, 0.2f),
                     new ConfigurationManagerAttributes { })));
-            
+
             ZoomMiniMap.SettingChanged += ZoomMiniMapChanged;
-            
+
             #endregion
 
             #region MarkerColors
@@ -791,7 +800,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(PmcBearColor = config.Bind(
                 MarkerColors,
                 "Bear marker color",
@@ -800,7 +809,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(PmcUsecColor = config.Bind(
                 MarkerColors,
                 "Usec marker color",
@@ -809,7 +818,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ScavColor = config.Bind(
                 MarkerColors,
                 "Scav marker color",
@@ -818,7 +827,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(BossColor = config.Bind(
                 MarkerColors,
                 "Boss marker color",
@@ -908,7 +917,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(BackpackColor = config.Bind(
                 MarkerColors,
                 "Backpack marker color",
@@ -917,7 +926,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(LootItemColor = config.Bind(
                 MarkerColors,
                 "Loot marker color",
@@ -926,7 +935,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(KilledCorpseColor = config.Bind(
                 MarkerColors,
                 "Killed corpse marker color",
@@ -944,7 +953,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(KilledOtherColor = config.Bind(
                 MarkerColors,
                 "Killed by other corpse marker color",
@@ -953,7 +962,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(BtrColor = config.Bind(
                 MarkerColors,
                 "BTR marker color",
@@ -962,7 +971,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ExtractDefaultColor = config.Bind(
                 MarkerColors,
                 "Extract default marker color",
@@ -971,7 +980,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ExtractOpenColor = config.Bind(
                 MarkerColors,
                 "Extract open marker color",
@@ -980,7 +989,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ExtractClosedColor = config.Bind(
                 MarkerColors,
                 "Extract closed marker color",
@@ -989,7 +998,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(ExtractHasRequirementsColor = config.Bind(
                 MarkerColors,
                 "Extract has requirements marker color",
@@ -998,7 +1007,7 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             ConfigEntries.Add(TransPointColor = config.Bind(
                 MarkerColors,
                 "Transit point marker color",
@@ -1025,9 +1034,9 @@ namespace DynamicMaps.Config
                     "Color of the marker",
                     null,
                     new ConfigurationManagerAttributes { })));
-            
+
             #endregion
-            
+
             #region ExternalModSupport
 
             ConfigEntries.Add(ShowHeliCrashMarker = config.Bind(
@@ -1037,12 +1046,13 @@ namespace DynamicMaps.Config
                 new ConfigDescription(
                     "If the heli crash site should be marked in raid",
                     null,
-                    new ConfigurationManagerAttributes { 
+                    new ConfigurationManagerAttributes
+                    {
                         Browsable = ModDetection.HeliCrashLoaded
                     })));
-            
+
             #endregion
-            
+
             RecalcOrder();
             ApplyLanguage();
         }
@@ -1062,24 +1072,35 @@ namespace DynamicMaps.Config
                 attributes.Description = null;
                 attributes.Category = null;
 
-                if (!Lang.IsKorean)
+                if (Lang.IsKorean)
                 {
-                    continue;
-                }
+                    if (SettingsKo.Entries.TryGetValue(entry.Definition.Key, out var ko))
+                    {
+                        attributes.DispName = ko.Name;
+                        attributes.Description = ko.Description;
+                    }
 
-                if (SettingsKo.Entries.TryGetValue(entry.Definition.Key, out var ko))
-                {
-                    attributes.DispName = ko.Name;
-                    attributes.Description = ko.Description;
+                    if (SettingsKo.Sections.TryGetValue(entry.Definition.Section, out var koSection))
+                    {
+                        attributes.Category = koSection;
+                    }
                 }
-
-                if (SettingsKo.Sections.TryGetValue(entry.Definition.Section, out var section))
+                else if (Lang.IsRussian)
                 {
-                    attributes.Category = section;
+                    if (SettingsRu.Entries.TryGetValue(entry.Definition.Key, out var ru))
+                    {
+                        attributes.DispName = ru.Name;
+                        attributes.Description = ru.Description;
+                    }
+
+                    if (SettingsRu.Sections.TryGetValue(entry.Definition.Section, out var ruSection))
+                    {
+                        attributes.Category = ruSection;
+                    }
                 }
             }
         }
-        
+
         private static void RecalcOrder()
         {
             // Set the Order field for all settings, to avoid unnecessary changes when adding new settings
@@ -1095,7 +1116,7 @@ namespace DynamicMaps.Config
                 settingOrder--;
             }
         }
-        
+
         private static void OnAutoCenterOnPlayerEnable(object sender, EventArgs e)
         {
             if (AutoCenterOnPlayerMarker.Value)
@@ -1129,7 +1150,7 @@ namespace DynamicMaps.Config
         public static event Action<float> OnZoomMainMapChanged;
         private static void ZoomMainMapChanged(object sender, EventArgs e)
         {
-            if (ZoomMainMap == null) 
+            if (ZoomMainMap == null)
                 return;
             OnZoomMainMapChanged?.Invoke(ZoomMainMap.Value);
         }
@@ -1137,7 +1158,7 @@ namespace DynamicMaps.Config
         public static event Action<float> OnZoomMiniMapChanged;
         private static void ZoomMiniMapChanged(object sender, EventArgs e)
         {
-            if (ZoomMiniMap == null) 
+            if (ZoomMiniMap == null)
                 return;
             OnZoomMiniMapChanged?.Invoke(ZoomMiniMap.Value);
         }

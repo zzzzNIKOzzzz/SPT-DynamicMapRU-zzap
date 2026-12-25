@@ -88,13 +88,13 @@ namespace DynamicMaps.Data
         public List<MapMarkerDef> StaticMarkers { get; set; } = new List<MapMarkerDef>();
         public int DefaultLevel { get; set; } = 0;
 
-        // zzap: how much closer than "whole map fits" the map opens, for maps whose play area is a small part of the image
+        // zzap: насколько ближе — по сравнению с режимом «вся карта целиком» — открывается карта в тех случаях, когда игровая область составляет лишь небольшую часть изображения
         public float OpenZoom { get; set; } = 1f;
 
         public string Author { get; set; }
         public string AuthorLink { get; set; }
 
-        // zzap: the original packs carry their data source in the name, e.g. "Factory (TarkovDev)"; the dropdown hides it
+        // zzap: в названиях исходных наборов указан источник данных — например, «Factory (TarkovDev)»; в выпадающем списке эта информация скрыта
         [JsonIgnore]
         public string LocalizedName => SourceSuffix.Replace(Lang.Map(DisplayName), "");
 

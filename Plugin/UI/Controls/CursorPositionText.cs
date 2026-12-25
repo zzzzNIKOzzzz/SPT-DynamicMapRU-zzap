@@ -22,7 +22,7 @@ namespace DynamicMaps.UI.Controls
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _mapViewTransform, Input.mousePosition, null, out Vector2 mouseRelative);
-            Text.text = $"{Lang.T("Cursor", "커서")}: {mouseRelative.x:F} {mouseRelative.y:F}";
+            Text.text = $"{Lang.T("Cursor", "커서", "Курсор")}: {mouseRelative.x:F} {mouseRelative.y:F}";
         }
     }
 }

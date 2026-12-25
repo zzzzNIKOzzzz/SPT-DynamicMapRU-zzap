@@ -519,41 +519,13 @@ namespace DynamicMaps.UI
             var speed = playAnimation ? 0.35f : 0f;
             
             // adjust mask
-            // zzap: cover the whole screen. The inventory screen's size left a strip on game windows that are not 16:9, and the
-            // minimap leaves the mask pinned to its corner, so the anchors go back to the middle too
-            var mask = _scrollMask.GetRectTransform();
-            var middle = new Vector2(0.5f, 0.5f);
-            var (center, size) = WholeScreenIn(_scrollRect.GetRectTransform());
-            var time = _transitionAnimations ? speed : 0f;
-            mask.DOAnchorMin(middle, time);
-            mask.DOAnchorMax(middle, time);
-            mask.DOPivot(middle, time);
-            mask.DOAnchorPos(center, time);
-            mask.DOSizeDelta(size, time);
+            _scrollMask.GetRectTransform().DOAnchorPos(Vector2.zero, _transitionAnimations ? speed : 0f);
+            _scrollMask.GetRectTransform().DOSizeDelta(RectTransform.sizeDelta, _transitionAnimations ? speed : 0f);
             
             // turn both cursor and player position texts off
             _cursorPositionText.gameObject.SetActive(false);
             _playerPositionText.gameObject.SetActive(false);
             _levelSelectSlider.gameObject.SetActive(false);
-        }
-
-        /// <summary>
-        /// Center and size of the whole canvas, measured from the middle of the given rect
-        /// </summary>
-        [HideFromIl2Cpp]
-        private (Vector2 Center, Vector2 Size) WholeScreenIn(RectTransform rect)
-        {
-            var canvas = GetComponentInParent<Canvas>();
-            if (canvas == null)
-            {
-                return (Vector2.zero, RectTransform.sizeDelta);
-            }
-
-            var whole = canvas.rootCanvas.gameObject.GetRectTransform();
-            var from = whole.lossyScale;
-            var to = rect.lossyScale;
-            var center = (Vector2)rect.InverseTransformPoint(whole.TransformPoint(whole.rect.center)) - rect.rect.center;
-            return (center, new Vector2(whole.rect.width * from.x / to.x, whole.rect.height * from.y / to.y));
         }
 
         [HideFromIl2Cpp]

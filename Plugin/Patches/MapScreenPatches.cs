@@ -5,6 +5,7 @@ using DynamicMaps.Utils;
 using EFT.InventoryLogic;
 using EFT.UI.Map;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
 namespace DynamicMaps.Patches
 {
