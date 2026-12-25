@@ -3,8 +3,20 @@
   <a href="README.en.md"><img alt="English" src="https://img.shields.io/badge/English-Read%20in%20English-6e7681?style=for-the-badge"></a>
 </p>
 
-# SPT-DynamicMap-zzap--bootleg-
+# SPT-DynamicMapRU (zzap)
 
+---
+Это форк на мод с добавлением русского языка и разделением маркеров фракций. Я ни на что не претендую, лишь хочу добавить качество пользования для русскоговорящего комьюнити.
+На GitHub создан для того, чтобы не потерять наработки и, возможно, авторы используют для себя какие-то методы для создания ЛУЧШЕЙ И ИДЕАЛЬНОЙ карты для всех!
+Выражаю огромную благодарность всем авторам, которые стараются для всех, чтобы однажды поиграть и насладиться игрой. А не бесконечно тестировать))
+---
+This is a fork of the mod that adds Russian language support and separates faction markers. I’m not claiming any credit; I simply want to improve the user experience for the Russian-speaking community.
+I’ve set this up on GitHub to ensure the work isn’t lost—and perhaps the original authors might find some of these methods useful in creating the BEST, most perfect map for everyone!
+Huge thanks to all the authors who put in the effort so that, one day, we can actually sit back and enjoy the game—instead of just testing it endlessly!
+---
+이 모드는 러시아어를 추가하고 진영 마커를 분리하는 기존 모드를 포크한 것입니다. 저는 어떤 권리도 주장하지 않으며, 단지 러시아어를 사용하는 커뮤니티의 사용자 경험을 개선하고자 할 뿐입니다.
+이 GitHub 계정은 기존 작업이 손실되지 않도록 보존하고, 원작자들이 자신들의 방식을 활용하여 모두에게 가장 이상적인 지도를 만들 수 있도록 하기 위해 만들어졌습니다.
+모두가 언젠가 게임을 즐길 수 있도록 열심히 노력해 주시는 모든 원작자분들께 깊은 감사를 드립니다. 끝없는 테스트에만 매달리지 않으시길 바랍니다.
 ---
 
 ### ⚠️ IMPORTANT NOTICE / DISCLAIMER
