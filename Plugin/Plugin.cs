@@ -13,7 +13,7 @@ using System.Reflection;
 
 namespace DynamicMaps
 {
-    [BepInPlugin("com.mpstark.dynamicmaps", "DynamicMaps zzap-bootleg-", MyPluginInfo.PLUGIN_VERSION)]
+    [BepInPlugin("com.mpstark.dynamicmaps", "DynamicMapsRU (zzap)", MyPluginInfo.PLUGIN_VERSION)]
     [BepInDependency("com.sptushonka.custom")]
     [BepInDependency("com.SamSWAT.HeliCrash.ArysReloaded", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency("com.fika.core", BepInDependency.DependencyFlags.SoftDependency)]
@@ -31,6 +31,7 @@ namespace DynamicMaps
         {
             Instance = this;
             Log = base.Log;
+            Log.LogInfo($"Перевод выполнил {MyPluginInfo.PLUGIN_TRANSLATOR}");
             VectorGraphics.Debug.Log = message => Log.LogWarning($"Map image: {message}");
 
             ExternalModSupport.ModDetection.CheckforMods();
@@ -63,25 +64,18 @@ namespace DynamicMaps
             new ShowViewButtonPatch().Enable();
         }
 
-        /// <summary>
-        /// Attach to the map screen
-        /// </summary>
         internal void TryAttachToMapScreen(MapScreen mapScreen)
         {
             if (Map != null) return;
 
             Log.LogInfo("Trying to attach to MapScreen");
 
-            // attach to common UI first to call awake and set things up, then attach to sleeping map screen
             Map = ModdedMapScreen.Create(Singleton<CommonUI>.Instance.gameObject);
             Map.transform.SetParent(mapScreen.transform);
 
             _ = ServerConfig.LoadAsync();
         }
 
-        /// <summary>
-        /// Attach the peek component
-        /// </summary>
         internal void TryAttachToBattleUIScreen(EftBattleUIScreen battleUI)
         {
             if (Il2.Is<HideoutPlayer>(GameUtils.GetMainPlayer()))
@@ -89,7 +83,6 @@ namespace DynamicMaps
                 return;
             }
 
-            // the minimap sits inside the raid screen: if that went away first, the map went with it
             TryAttachToMapScreen(Singleton<CommonUI>.Instance.InventoryScreen._mapScreen);
 
             Map.TryAddPeekComponent(battleUI);

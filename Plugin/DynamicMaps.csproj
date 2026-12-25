@@ -1,21 +1,117 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
-  <Import Project="..\Spt50\Spt50.Client.props" />
-
+  <!-- SPT 5.0 (IL2CPP, BepInEx 6) client plugin: local-reference build. -->
   <PropertyGroup>
-    <AssemblyName>DynamicMaps</AssemblyName>
-    <RootNamespace>DynamicMaps</RootNamespace>
-    <Product>DynamicMaps</Product>
-    <Description>Dynamic in-game maps for SPT</Description>
-    <Nullable>disable</Nullable>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DefineConstants>$(DefineConstants);SPT5</DefineConstants>
+
+    <!-- Путь к игре -->
+    <TarkovDir Condition="'$(TarkovDir)' == ''">D:\Games\EscapeFromTarkov</TarkovDir>
+
+    <!-- Сборка сразу в BepInEx\plugins\DynamicMaps\ -->
+    <OutputPath>$(TarkovDir)\BepInEx\plugins\DynamicMaps\</OutputPath>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
-  </ItemGroup>
+  <!-- Локальные ссылки вместо NuGet -->
+<ItemGroup>
+  <!-- BepInEx core -->
+  <Reference Include="BepInEx.Core.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\BepInEx.Core.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="BepInEx.Unity.IL2CPP.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="BepInEx.Unity.Common.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\BepInEx.Unity.Common.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="0Harmony.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\0Harmony.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2CppInterop.Runtime.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2CppInterop.Common.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\Il2CppInterop.Common.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2CppInterop.HarmonySupport.dll">
+    <HintPath>$(TarkovDir)\BepInEx\core\Il2CppInterop.HarmonySupport.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
 
-  <ItemGroup>
-    <Compile Include="..\Spt50\*.cs" LinkBase="Spt50" />
-  </ItemGroup>
+  <!-- Interop: Assembly-CSharp + все UnityEngine.* + Newtonsoft.Json и т.п. -->
+  <Reference Include="Assembly-CSharp">
+    <HintPath>$(TarkovDir)\BepInEx\interop\Assembly-CSharp.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2Cppmscorlib">
+    <HintPath>$(TarkovDir)\BepInEx\interop\Il2Cppmscorlib.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2CppSystem">
+    <HintPath>$(TarkovDir)\BepInEx\interop\Il2CppSystem.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Il2CppSystem.Core">
+    <HintPath>$(TarkovDir)\BepInEx\interop\Il2CppSystem.Core.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="Newtonsoft.Json">
+    <HintPath>$(TarkovDir)\BepInEx\interop\Newtonsoft.Json.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <!-- Добавь сюда остальные UnityEngine.* модули, которые реально использует код.
+       Например: UnityEngine.CoreModule, UnityEngine.UI, UnityEngine.IMGUIModule и т.д. -->
+  <Reference Include="$(TarkovDir)\BepInEx\interop\*.dll">
+    <Private>false</Private>
+  </Reference>
 
+  <!-- SPTushonka (замена NuGet-пакета SPTushonka.Modules) -->
+  <Reference Include="SPTushonka.Common">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.Common.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="SPTushonka.Core">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.Core.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="SPTushonka.Custom">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.Custom.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="SPTushonka.Debugging">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.Debugging.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="SPTushonka.Reflection">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.Reflection.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+  <Reference Include="SPTushonka.SinglePlayer">
+    <HintPath>$(TarkovDir)\BepInEx\plugins\sptushonka\SPTushonka.SinglePlayer.dll</HintPath>
+    <Private>false</Private>
+  </Reference>
+</ItemGroup>
+
+  <!-- Уникальное пространство имён для PluginRunner (обход конфликта il2cpp-регистрации) -->
+  <Target Name="Spt50UniquePluginRunner" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <_Spt50Id>Spt50.$([System.Text.RegularExpressions.Regex]::Replace('$(AssemblyName)', '[^A-Za-z0-9]', '_'))</_Spt50Id>
+      <_Spt50Runner>$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))PluginRunner.g.cs</_Spt50Runner>
+      <_Spt50Text>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\PluginRunner.cs').Replace('namespace Spt50', 'namespace $(_Spt50Id)'))</_Spt50Text>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_Spt50Runner)" Lines="global using PluginRunner = $(_Spt50Id).PluginRunner%3B;$([MSBuild]::Escape('$(_Spt50Text)'))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Remove="@(Compile)" Condition="'%(Filename)%(Extension)' == 'PluginRunner.cs'" />
+      <Compile Include="$(_Spt50Runner)" />
+    </ItemGroup>
+  </Target>
 </Project>
